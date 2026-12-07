@@ -31,5 +31,5 @@ def analyze_match(match):
         "total_points": total,
         "quarters": played_quarters,
         "played_quarters": len(played_quarters),
-        "status": "LIVE" if "●" in match[6] else "DO WERYFIKACJI"
+        "status": "ZE ZNACZNIKIEM ●" if "●" in match[6] else "DO WERYFIKACJI"
     }
