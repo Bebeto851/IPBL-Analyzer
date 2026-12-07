@@ -77,6 +77,8 @@ def get_ipbl_data():
 
         with urllib.request.urlopen(request, timeout=30) as response:
             html = response.read().decode("utf-8", errors="replace")
+        with open("ipbl_page.html", "w", encoding="utf-8") as file:
+            file.write(html)
 
         parser = MatchParser()
         parser.feed(html)
