@@ -53,7 +53,14 @@ class MatchParser(HTMLParser):
             if data.strip():
                 self.current_cell.append(data.strip())
 
+def get_match_status(match):
+    score = match[6].strip() if len(match) > 6 else ""
 
+    if "●" in score:
+        return "ZE ZNACZNIKIEM ●"
+
+    return "BEZ ZNACZNIKA ●"
+    
 def get_ipbl_data():
     all_matches = []
     seen = set()
@@ -94,9 +101,14 @@ def get_ipbl_data():
         print(
             f"Strona {page}: "
             f"{len(parser.rows)} wierszy, "
-            f"{len(page_matches)} meczów poza Prime"
-        )
+            f"{len(page_matches)} meczów poza Prime")
+        
+    marked = sum(1 for match in all_matches if get_match_status(match) == "ZE ZNACZNIKIEM ●")
+    unmarked = len(all_matches) - marked
 
+    print("\nZE ZNACZNIKIEM ●:", marked)
+    print("BEZ ZNACZNIKA ●:", unmarked)
+    
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
 
