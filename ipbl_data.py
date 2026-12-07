@@ -81,7 +81,7 @@ def get_ipbl_data():
             if "Prime Division" in text:
                 continue
 
-            if len(row) >= 5 and ":" in text:
+            if len(row) >= 7 and ":" in row[6]:
                 page_matches.append(row)
 
         for match in page_matches:
