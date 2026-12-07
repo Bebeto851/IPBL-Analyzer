@@ -2,8 +2,6 @@ name: IPBL Analyzer
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/15 * * * *"
 
 jobs:
   run-bot:
