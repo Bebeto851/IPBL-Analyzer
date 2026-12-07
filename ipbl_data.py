@@ -112,7 +112,8 @@ def get_ipbl_data():
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
 
-    for match in all_matches[:10]:
+    for match in all_matches:
+    if get_match_status(match) == "ZE ZNACZNIKIEM ●":
         print(" | ".join(match))
 
     return all_matches
