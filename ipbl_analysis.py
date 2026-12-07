@@ -56,5 +56,6 @@ def analyze_match(match):
         "status": status,
         "quarters_match": quarters_match,
         "tempo_projection": tempo_projection,
+        "signal": "DO ANALIZY" if tempo_projection is not None else "NO BET",
     }
 
