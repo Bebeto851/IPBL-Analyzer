@@ -22,7 +22,9 @@ def analyze_match(match):
                 played_quarters.append((q1, q2))
             except ValueError:
                 continue
-    if "●" in match[6] and len(played_quarters) < 4:
+    if "●" in match[6] and home == 0 and away == 0 and len(played_quarters) == 0:
+        status = "OCZEKUJE NA ROZPOCZĘCIE"
+    elif "●" in match[6] and len(played_quarters) < 4:
         status = "PRAWDOPODOBNIE LIVE"
     elif len(played_quarters) == 4 and "●" not in match[6]:
         status = "PRAWDOPODOBNIE ZAKOŃCZONY"
