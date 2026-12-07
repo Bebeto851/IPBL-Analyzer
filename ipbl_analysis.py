@@ -1,3 +1,4 @@
+
 def analyze_match(match):
     if len(match) < 8:
         return None
@@ -12,7 +13,6 @@ def analyze_match(match):
         return None
 
     total = home + away
-
     played_quarters = []
 
     for quarter in quarters:
@@ -22,19 +22,20 @@ def analyze_match(match):
                 played_quarters.append((q1, q2))
             except ValueError:
                 continue
+
     quarter_home = sum(q[0] for q in played_quarters)
     quarter_away = sum(q[1] for q in played_quarters)
-    quarter_total = quarter_home + quarter_away
+
     quarters_match = (
-    if not quarters_match:
-        tempo_projection = None
-    elif len(played_quarters) > 0:
-        tempo_projection = round(total / len(played_quarters) * 4, 1)
-    else:
-        tempo_projection = None
         quarter_home == home
         and quarter_away == away
     )
+
+    if quarters_match and len(played_quarters) > 0:
+        tempo_projection = round(total / len(played_quarters) * 4, 1)
+    else:
+        tempo_projection = None
+
     if "●" in match[6] and home == 0 and away == 0 and len(played_quarters) == 0:
         status = "OCZEKUJE NA ROZPOCZĘCIE"
     elif "●" in match[6] and len(played_quarters) < 4:
@@ -43,6 +44,7 @@ def analyze_match(match):
         status = "PRAWDOPODOBNIE ZAKOŃCZONY"
     else:
         status = "NIEZNANY / DO WERYFIKACJI"
+
     return {
         "home_team": teams[0],
         "away_team": teams[1],
@@ -51,7 +53,8 @@ def analyze_match(match):
         "total_points": total,
         "quarters": played_quarters,
         "played_quarters": len(played_quarters),
-        "status": status
+        "status": status,
         "quarters_match": quarters_match,
         "tempo_projection": tempo_projection,
     }
+
