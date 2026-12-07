@@ -2,6 +2,7 @@
 import urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urlencode
+from ipbl_analysis import analyze_match
 
 BASE_URL = "https://ipbl.info/"
 LIMIT = 50
