@@ -22,7 +22,12 @@ def analyze_match(match):
                 played_quarters.append((q1, q2))
             except ValueError:
                 continue
-
+    if "●" in match[6] and len(played_quarters) < 4:
+        status = "PRAWDOPODOBNIE LIVE"
+    elif len(played_quarters) == 4 and "●" not in match[6]:
+        status = "PRAWDOPODOBNIE ZAKOŃCZONY"
+    else:
+        status = "NIEZNANY / DO WERYFIKACJI"
     return {
         "home_team": teams[0],
         "away_team": teams[1],
@@ -31,5 +36,5 @@ def analyze_match(match):
         "total_points": total,
         "quarters": played_quarters,
         "played_quarters": len(played_quarters),
-        "status": "ZE ZNACZNIKIEM ●" if "●" in match[6] else "DO WERYFIKACJI"
+        "status": status
     }
