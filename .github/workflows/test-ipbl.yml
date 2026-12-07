@@ -1,0 +1,20 @@
+name: Test IPBL Data
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-ipbl:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz pliki projektu
+        uses: actions/checkout@v4
+
+      - name: Uruchom Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test pobierania danych IPBL
+        run: python ipbl_data.py
