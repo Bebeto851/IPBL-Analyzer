@@ -1,17 +1,14 @@
-
 import os
 import json
 import urllib.request
-import urllib.error
+import urllib.parse
 
 
-def telegram_api(method, data=None):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 
-    if not token:
-        raise RuntimeError("Brak TELEGRAM_BOT_TOKEN w ustawieniach.")
 
-    url = f"https://api.telegram.org/bot{token}/{method}"
+def telegram(method, data=None):
+    url = f"https://api.telegram.org/bot{TOKEN}/{method}"
     payload = json.dumps(data or {}).encode("utf-8")
 
     request = urllib.request.Request(
@@ -20,47 +17,86 @@ def telegram_api(method, data=None):
         headers={"Content-Type": "application/json"}
     )
 
-    with urllib.request.urlopen(request, timeout=20) as response:
+    with urllib.request.urlopen(request, timeout=30) as response:
         result = json.loads(response.read().decode("utf-8"))
 
     if not result.get("ok"):
-        raise RuntimeError(f"Telegram API error: {result}")
+        raise RuntimeError(result)
 
-    return result.get("result")
+    return result["result"]
+
+
+def send_message(chat_id, text):
+    telegram("sendMessage", {
+        "chat_id": chat_id,
+        "text": text
+    })
+
+
+def handle_message(message):
+    chat_id = message["chat"]["id"]
+    command = message.get("text", "").split()[0].lower()
+
+    if command == "/start":
+        send_message(
+            chat_id,
+            "🏀 Witaj w IPBL Analyzer!\n\n"
+            "Jestem analitykiem rosyjskiej ligi koszykówki IPBL.\n\n"
+            "Dostępne komendy:\n"
+            "/analiza – analiza meczów\n"
+            "/live – mecze na żywo\n"
+            "/wyniki – skuteczność prognoz\n"
+            "/pomoc – instrukcja\n\n"
+            "Moduł danych meczowych jest w przygotowaniu."
+        )
+
+    elif command == "/pomoc":
+        send_message(
+            chat_id,
+            "🏀 IPBL Analyzer – pomoc\n\n"
+            "/start – uruchomienie bota\n"
+            "/analiza – analiza spotkań\n"
+            "/live – analiza na żywo\n"
+            "/wyniki – skuteczność prognoz"
+        )
+
+    elif command == "/analiza":
+        send_message(
+            chat_id,
+            "📊 Moduł analizy meczów jest w przygotowaniu. "
+            "Najpierw podłączymy rzeczywiste dane IPBL."
+        )
+
+    elif command == "/live":
+        send_message(
+            chat_id,
+            "🔴 Moduł analizy LIVE jest w przygotowaniu."
+        )
+
+    elif command == "/wyniki":
+        send_message(
+            chat_id,
+            "📈 Moduł statystyk skuteczności prognoz jest w przygotowaniu."
+        )
 
 
 def main():
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    if not TOKEN:
+        raise RuntimeError("Brak tokenu Telegrama.")
 
-    if not chat_id:
-        updates = telegram_api("getUpdates")
+    updates = telegram("getUpdates")
 
-        found = set()
-        for update in updates:
-            message = update.get("message", {})
-            chat = message.get("chat", {})
-            if chat.get("id") is not None:
-                found.add(str(chat["id"]))
+    for update in updates:
+        message = update.get("message")
 
-        if found:
-            print("Znalezione chat_id:")
-            for item in found:
-                print(item)
-        else:
-            print("Nie znaleziono wiadomości.")
-            print("Otwórz swojego bota w Telegramie i wyślij /start.")
+        if message and message.get("text"):
+            handle_message(message)
 
-        return
+    if updates:
+        next_offset = max(u["update_id"] for u in updates) + 1
+        telegram("getUpdates", {"offset": next_offset})
 
-    telegram_api("sendMessage", {
-        "chat_id": chat_id,
-        "text": (
-            "IPBL Analyzer: połączenie z Telegramem działa! "
-            "Następny etap to podłączenie danych meczowych."
-        )
-    })
-
-    print("Wiadomość testowa wysłana.")
+    print(f"Przetworzono {len(updates)} aktualizacji.")
 
 
 if __name__ == "__main__":
