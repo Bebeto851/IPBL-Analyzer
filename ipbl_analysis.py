@@ -31,7 +31,7 @@ def analyze_match(match):
         and quarter_away == away
     )
 
-    if "●" in match[6] and quarters_match and len(played_quarters) > 0:
+    if "●" in match[6] and quarters_match and len(played_quarters) >= 2:
         tempo_projection = round(total / len(played_quarters) * 4, 1)
     else:
         tempo_projection = None
