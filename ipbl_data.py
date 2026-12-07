@@ -110,6 +110,21 @@ def get_ipbl_data():
     print("\nZE ZNACZNIKIEM ●:", marked)
     print("BEZ ZNACZNIKA ●:", unmarked)
     
+    print("\nANALIZA MECZÓW:")
+
+    for match in all_matches:
+        analysis = analyze_match(match)
+
+        if analysis:
+            print(
+                analysis["home_team"],
+                "vs",
+                analysis["away_team"],
+                "| Wynik:", analysis["home_score"], ":", analysis["away_score"],
+                "| Suma:", analysis["total_points"],
+                "| Status:", analysis["status"],
+                "| Kwarty:", analysis["played_quarters"]
+            )
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
 
