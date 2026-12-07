@@ -123,7 +123,9 @@ def get_ipbl_data():
                 "| Wynik:", analysis["home_score"], ":", analysis["away_score"],
                 "| Suma:", analysis["total_points"],
                 "| Status:", analysis["status"],
-                "| Kwarty:", analysis["played_quarters"]
+                "| Kwarty:", analysis["played_quarters"],
+                "| Zgodność kwart:", analysis["quarters_match"],
+                "| Projekcja punktów:", analysis["tempo_projection"]
             )
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
