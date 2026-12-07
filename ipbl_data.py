@@ -131,8 +131,10 @@ def get_ipbl_data():
     print("\nPRZYKŁADOWE MECZE:")
 
     for match in all_matches:
-        if get_match_status(match) == "ZE ZNACZNIKIEM ●":
-            print(" | ".join(match))
+    if get_match_status(match) == "ZE ZNACZNIKIEM ●":
+        print("LICZBA KOLUMN:", len(match))
+        print(" | ".join(match))
+        print("-" * 50)
 
     return all_matches
 
