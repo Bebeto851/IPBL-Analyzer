@@ -56,6 +56,7 @@ class MatchParser(HTMLParser):
 
 def get_ipbl_data():
     all_matches = []
+    seen = set()
 
     for page in range(1, PAGES + 1):
         params = urlencode({"page": page, "limit": LIMIT})
@@ -83,7 +84,12 @@ def get_ipbl_data():
             if len(row) >= 5 and ":" in text:
                 page_matches.append(row)
 
-        all_matches.extend(page_matches)
+       for match in page_matches:
+            match_key = tuple(match)
+
+            if match_key not in seen:
+                seen.add(match_key)
+                all_matches.append(match)
 
         print(
             f"Strona {page}: "
