@@ -114,6 +114,9 @@ def get_ipbl_data():
 
     for match in all_matches:
         analysis = analyze_match(match)
+        total_line = match[14] if len(match) > 14 else None
+        over_odds = match[15] if len(match) > 15 else None
+        under_odds = match[16] if len(match) > 16 else None
 
         if analysis:
             print(
@@ -125,7 +128,10 @@ def get_ipbl_data():
                 "| Status:", analysis["status"],
                 "| Kwarty:", analysis["played_quarters"],
                 "| Zgodność kwart:", analysis["quarters_match"],
-                "| Projekcja punktów:", analysis["tempo_projection"]
+                "| Projekcja punktów:", analysis["tempo_projection"],
+                "| Linia TOTAL:", total_line,
+                "| Kurs OVER:", over_odds,
+                "| Kurs UNDER:", under_odds
             )
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
