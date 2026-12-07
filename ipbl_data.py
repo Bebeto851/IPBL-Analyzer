@@ -1,29 +1,53 @@
 import urllib.request
 from html.parser import HTMLParser
 
-
 URL = "https://ipbl.info/"
 
 
-class IPBLParser(HTMLParser):
+class MatchParser(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.rows = 0
-        self.text_parts = []
-        self.in_row = False
+        self.rows = []
+        self.current_row = None
+        self.current_cell = None
+        self.skip = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self.skip += 1
+            return
+
+        if self.skip:
+            return
+
         if tag == "tr":
-            self.rows += 1
-            self.in_row = True
+            self.current_row = []
+
+        elif tag in ("td", "th") and self.current_row is not None:
+            self.current_cell = []
 
     def handle_endtag(self, tag):
-        if tag == "tr":
-            self.in_row = False
+        if tag in ("script", "style"):
+            self.skip = max(0, self.skip - 1)
+            return
+
+        if self.skip:
+            return
+
+        if tag in ("td", "th") and self.current_cell is not None:
+            value = " ".join(" ".join(self.current_cell).split())
+            self.current_row.append(value)
+            self.current_cell = None
+
+        elif tag == "tr" and self.current_row is not None:
+            if self.current_row:
+                self.rows.append(self.current_row)
+            self.current_row = None
 
     def handle_data(self, data):
-        if data.strip():
-            self.text_parts.append(data.strip())
+        if not self.skip and self.current_cell is not None:
+            if data.strip():
+                self.current_cell.append(data.strip())
 
 
 def get_ipbl_data():
@@ -35,22 +59,29 @@ def get_ipbl_data():
     with urllib.request.urlopen(request, timeout=30) as response:
         html = response.read().decode("utf-8", errors="replace")
 
-    parser = IPBLParser()
+    parser = MatchParser()
     parser.feed(html)
 
-    lines = [
-        line for line in parser.text_parts
-        if line.strip()
-    ]
+    matches = []
+
+    for row in parser.rows:
+        text = " | ".join(row)
+
+        if "Prime Division" in text:
+            continue
+
+        if len(row) >= 5 and ":" in text:
+            matches.append(row)
 
     print("Połączenie z IPBL działa.")
-    print("Liczba wierszy tabeli:", parser.rows)
-    print("Przykładowe dane:")
+    print("Wiersze tabeli:", len(parser.rows))
+    print("Mecze poza Prime:", len(matches))
+    print("\nPRZYKŁADOWE MECZE:")
 
-    for line in lines[:50]:
-        print(line)
+    for match in matches[:10]:
+        print(" | ".join(match))
 
-    return lines
+    return matches
 
 
 if __name__ == "__main__":
