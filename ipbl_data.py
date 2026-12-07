@@ -1,7 +1,11 @@
+
 import urllib.request
 from html.parser import HTMLParser
+from urllib.parse import urlencode
 
-URL = "https://ipbl.info/"
+BASE_URL = "https://ipbl.info/"
+LIMIT = 50
+PAGES = 5
 
 
 class MatchParser(HTMLParser):
@@ -51,37 +55,49 @@ class MatchParser(HTMLParser):
 
 
 def get_ipbl_data():
-    request = urllib.request.Request(
-        URL,
-        headers={"User-Agent": "Mozilla/5.0"}
-    )
+    all_matches = []
 
-    with urllib.request.urlopen(request, timeout=30) as response:
-        html = response.read().decode("utf-8", errors="replace")
+    for page in range(1, PAGES + 1):
+        params = urlencode({"page": page, "limit": LIMIT})
+        url = BASE_URL + "?" + params
 
-    parser = MatchParser()
-    parser.feed(html)
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
 
-    matches = []
+        with urllib.request.urlopen(request, timeout=30) as response:
+            html = response.read().decode("utf-8", errors="replace")
 
-    for row in parser.rows:
-        text = " | ".join(row)
+        parser = MatchParser()
+        parser.feed(html)
 
-        if "Prime Division" in text:
-            continue
+        page_matches = []
 
-        if len(row) >= 5 and ":" in text:
-            matches.append(row)
+        for row in parser.rows:
+            text = " | ".join(row)
 
-    print("Połączenie z IPBL działa.")
-    print("Wiersze tabeli:", len(parser.rows))
-    print("Mecze poza Prime:", len(matches))
+            if "Prime Division" in text:
+                continue
+
+            if len(row) >= 5 and ":" in text:
+                page_matches.append(row)
+
+        all_matches.extend(page_matches)
+
+        print(
+            f"Strona {page}: "
+            f"{len(parser.rows)} wierszy, "
+            f"{len(page_matches)} meczów poza Prime"
+        )
+
+    print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
 
-    for match in matches[:10]:
+    for match in all_matches[:10]:
         print(" | ".join(match))
 
-    return matches
+    return all_matches
 
 
 if __name__ == "__main__":
