@@ -84,7 +84,7 @@ def get_ipbl_data():
             if len(row) >= 5 and ":" in text:
                 page_matches.append(row)
 
-       for match in page_matches:
+        for match in page_matches:
             match_key = tuple(match)
 
             if match_key not in seen:
