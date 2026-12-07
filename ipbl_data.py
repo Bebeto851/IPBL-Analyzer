@@ -131,7 +131,8 @@ def get_ipbl_data():
                 "| Projekcja punktów:", analysis["tempo_projection"],
                 "| Linia TOTAL:", total_line,
                 "| Kurs OVER:", over_odds,
-                "| Kurs UNDER:", under_odds
+                "| Kurs UNDER:", under_odds,
+                "| Sygnał:", analysis["signal"]
             )
     print("\nŁĄCZNIE MECZÓW POZA PRIME:", len(all_matches))
     print("\nPRZYKŁADOWE MECZE:")
