@@ -22,6 +22,19 @@ def analyze_match(match):
                 played_quarters.append((q1, q2))
             except ValueError:
                 continue
+    quarter_home = sum(q[0] for q in played_quarters)
+    quarter_away = sum(q[1] for q in played_quarters)
+    quarter_total = quarter_home + quarter_away
+    quarters_match = (
+    if not quarters_match:
+        tempo_projection = None
+    elif len(played_quarters) > 0:
+        tempo_projection = round(total / len(played_quarters) * 4, 1)
+    else:
+        tempo_projection = None
+        quarter_home == home
+        and quarter_away == away
+    )
     if "●" in match[6] and home == 0 and away == 0 and len(played_quarters) == 0:
         status = "OCZEKUJE NA ROZPOCZĘCIE"
     elif "●" in match[6] and len(played_quarters) < 4:
@@ -39,4 +52,6 @@ def analyze_match(match):
         "quarters": played_quarters,
         "played_quarters": len(played_quarters),
         "status": status
+        "quarters_match": quarters_match,
+        "tempo_projection": tempo_projection,
     }
